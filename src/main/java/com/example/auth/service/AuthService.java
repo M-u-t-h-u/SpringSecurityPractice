@@ -26,30 +26,52 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public UserResponse register(RegisterRequest request) {
+    public SuccessResponseProjection<UserResponse> register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
         }
         User user = new User(request.firstname(), request.lastname(), request.email(),
                              passwordEncoder.encode(request.password()));
+
         User saved = userRepository.save(user);
-        return toUserResponse(saved);
+
+        UserResponse response = toUserResponse(saved);
+
+        return new SuccessResponseProjection<>(
+                true,
+                "User registered successfully",
+                response
+        );
     }
 
-    public AuthResponse login(LoginRequest request) {
+    public SuccessResponseProjection<AuthResponse> login(LoginRequest request) {
 
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.email(), request.password()));
 
         User user = userRepository.findByEmail(request.email())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
-        return new AuthResponse(jwtService.generateToken(user), "Bearer");
+
+        AuthResponse response = new AuthResponse(
+                jwtService.generateToken(user), "Bearer"
+        );
+        return new SuccessResponseProjection<>(
+                true,
+                "Login successful",
+                response
+        );
     }
 
-    public UserResponse getProfile(String email) {
+    public SuccessResponseProjection<UserResponse> getProfile(String email) {
         User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        return toUserResponse(user);
+        UserResponse response = toUserResponse(user);
+
+        return new SuccessResponseProjection<>(
+                true,
+                "Profile retrieved successfully",
+                response
+        );
     }
 
     private UserResponse toUserResponse(User user) {

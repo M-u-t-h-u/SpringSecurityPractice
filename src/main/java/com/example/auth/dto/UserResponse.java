@@ -1,3 +1,14 @@
 package com.example.auth.dto;
 
-public record UserResponse(Long id, String firstname, String lastname, String email) {}
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
+public class UserResponse {
+
+    private Long id;
+    private String firstname;
+    private String lastname;
+    private String email;
+}

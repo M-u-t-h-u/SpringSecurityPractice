@@ -1,7 +1,9 @@
 package com.example.auth.controller;
 
+import com.example.auth.dto.SuccessResponseProjection;
 import com.example.auth.dto.UserResponse;
 import com.example.auth.service.AuthService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,7 +15,10 @@ public class UserController {
     public UserController(AuthService authService) { this.authService = authService; }
 
     @GetMapping("/me")
-    public UserResponse myProfile(Authentication authentication) {
-        return authService.getProfile(authentication.getName());
+    public ResponseEntity<SuccessResponseProjection<UserResponse>> myProfile(Authentication authentication) {
+
+        SuccessResponseProjection<UserResponse> response = authService.getProfile(authentication.getName());
+
+        return ResponseEntity.ok(response);
     }
 }
