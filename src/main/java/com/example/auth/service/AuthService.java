@@ -1,11 +1,13 @@
 package com.example.auth.service;
 
+import com.example.auth.classexception.IncidentException;
 import com.example.auth.dto.*;
 import com.example.auth.entity.User;
 import com.example.auth.repository.UserRepository;
 import com.example.auth.security.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,7 +30,10 @@ public class AuthService {
 
     public SuccessResponseProjection<UserResponse> register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+            throw new IncidentException(
+                    "Email is already registered",
+                    HttpStatus.CONFLICT
+            );
         }
         User user = new User(request.firstname(), request.lastname(), request.email(),
                              passwordEncoder.encode(request.password()));
@@ -46,25 +51,46 @@ public class AuthService {
 
     public SuccessResponseProjection<AuthResponse> login(LoginRequest request) {
 
-        authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.email(),
+                            request.password()
+                    )
+            );
+        } catch (BadCredentialsException ex) {
+            throw new IncidentException(
+                    "Invalid email or password",
+                    HttpStatus.UNAUTHORIZED
+            );
+        }
 
         User user = userRepository.findByEmail(request.email())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+                .orElseThrow(() -> new IncidentException(
+                        "Invalid email or password",
+                        HttpStatus.UNAUTHORIZED
+                ));
 
-        AuthResponse response = new AuthResponse(
-                jwtService.generateToken(user), "Bearer"
+        AuthResponse authResponse = new AuthResponse(
+                jwtService.generateToken(user),
+                "Bearer"
         );
+
         return new SuccessResponseProjection<>(
                 true,
                 "Login successful",
-                response
+                authResponse
         );
     }
 
     public SuccessResponseProjection<UserResponse> getProfile(String email) {
+
         User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new IncidentException(
+                        "User not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
         UserResponse response = toUserResponse(user);
 
         return new SuccessResponseProjection<>(
