@@ -65,11 +65,7 @@ public class AuthService {
             );
         }
 
-        User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new IncidentException(
-                        "Invalid email or password",
-                        HttpStatus.UNAUTHORIZED
-                ));
+        User user = userRepository.findByEmail(request.email()).get();
 
         AuthResponse authResponse = new AuthResponse(
                 jwtService.generateToken(user),
