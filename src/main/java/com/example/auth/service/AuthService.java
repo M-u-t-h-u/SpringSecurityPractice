@@ -2,6 +2,7 @@ package com.example.auth.service;
 
 import com.example.auth.classexception.IncidentException;
 import com.example.auth.dto.*;
+import com.example.auth.entity.Role;
 import com.example.auth.entity.User;
 import com.example.auth.repository.UserRepository;
 import com.example.auth.security.JwtService;
@@ -36,7 +37,7 @@ public class AuthService {
             );
         }
         User user = new User(request.firstname(), request.lastname(), request.email(),
-                             passwordEncoder.encode(request.password()));
+                             passwordEncoder.encode(request.password()) , Role.USER);
 
         User saved = userRepository.save(user);
 

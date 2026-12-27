@@ -19,14 +19,17 @@ public class User implements UserDetails {
     private String email;
     @Column(nullable = false)
     private String password;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     public User() {}
 
-    public User(String firstname, String lastname, String email, String password) {
+    public User(String firstname, String lastname, String email, String password,Role role) {
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
         this.password = password;
+        this.role = role;
     }
 
     public Long getId() { return id; }
@@ -38,9 +41,15 @@ public class User implements UserDetails {
     public void setEmail(String email) { this.email = email; }
     @Override public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    public String getRole(){
+        return role.name();
+    }
+    public void setRole(Role role){
+        this.role = role;
+    }
 
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
     @Override public String getUsername() { return email; }
     @Override public boolean isAccountNonExpired() { return true; }
